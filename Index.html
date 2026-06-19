@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OSINT Name Hunter</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: system-ui, sans-serif; }
+        .result-card { transition: all 0.2s; }
+        .result-card:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1); }
+    </style>
+</head>
+<body class="bg-zinc-950 text-zinc-100 min-h-screen">
+    <div class="max-w-6xl mx-auto p-6">
+        <header class="text-center mb-10">
+            <h1 class="text-5xl font-bold bg-gradient-to-r from-cyan-400 to-purple-500 bg-clip-text text-transparent">OSINT NAME HUNTER</h1>
+            <p class="text-zinc-400 mt-2">Enter a name → Instant multi-platform OSINT reconnaissance</p>
+        </header>
+
+        <div class="max-w-xl mx-auto bg-zinc-900 rounded-2xl p-8 shadow-xl">
+            <div class="space-y-6">
+                <div>
+                    <label class="block text-sm font-medium text-zinc-400 mb-2">Full Name</label>
+                    <input id="nameInput" type="text" placeholder="John Doe" 
+                           class="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-5 py-4 text-lg focus:outline-none focus:border-cyan-500">
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-zinc-400 mb-2">Location (optional)</label>
+                        <input id="locationInput" type="text" placeholder="New York, USA" 
+                               class="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-5 py-4 focus:outline-none focus:border-cyan-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-zinc-400 mb-2">Age / Username</label>
+                        <input id="extraInput" type="text" placeholder="35 or @johndoe" 
+                               class="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-5 py-4 focus:outline-none focus:border-cyan-500">
+                    </div>
+                </div>
+
+                <button onclick="runOSINT()" 
+                        class="w-full bg-gradient-to-r from-cyan-500 to-purple-600 hover:from-cyan-600 hover:to-purple-700 transition py-5 rounded-2xl font-semibold text-xl">
+                    LAUNCH OSINT SEARCH
+                </button>
+            </div>
+        </div>
+
+        <div id="results" class="mt-12 hidden">
+            <h2 class="text-3xl font-semibold mb-6 flex items-center gap-3">
+                <span>Recon Results</span>
+                <span id="targetName" class="text-cyan-400"></span>
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="resultsGrid"></div>
+        </div>
+    </div>
+
+    <footer class="text-center text-zinc-500 text-sm mt-20 pb-8">
+        Client-side only • For educational / authorized use • Deployed via GitHub Pages
+    </footer>
+
+    <script>
+        function runOSINT() {
+            const name = document.getElementById('nameInput').value.trim();
+            if (!name) {
+                alert("Enter a name first");
+                return;
+            }
+            const location = document.getElementById('locationInput').value.trim();
+            const extra = document.getElementById('extraInput').value.trim();
+            
+            const encodedName = encodeURIComponent(name);
+            const encodedLoc = location ? encodeURIComponent(location) : '';
+            const fullQuery = encodedName + (location ? '+' + encodedLoc : '');
+
+            document.getElementById('targetName').textContent = name;
+            document.getElementById('results').classList.remove('hidden');
+            
+            const grid = document.getElementById('resultsGrid');
+            grid.innerHTML = '';
+
+            const searches = [
+                {
+                    title: "Google Full Search",
+                    url: `https://www.google.com/search?q=${fullQuery}`,
+                    desc: "General web results + news"
+                },
+                {
+                    title: "Google Dork People",
+                    url: `https://www.google.com/search?q=${encodedName}+intitle:"about" OR "contact" OR "profile"`,
+                    desc: "Advanced people finder dork"
+                },
+                {
+                    title: "Pipl",
+                    url: `https://pipl.com/search/?q=${fullQuery}`,
+                    desc: "Deep people search engine"
+                },
+                {
+                    title: "Spokeo",
+                    url: `https://www.spokeo.com/search?search=${encodedName}`,
+                    desc: "People + contact aggregator"
+                },
+                {
+                    title: "BeenVerified",
+                    url: `https://www.beenverified.com/people/${encodedName.replace(' ', '-')}/`,
+                    desc: "Background + relatives"
+                },
+                {
+                    title: "TruePeopleSearch",
+                    url: `https://www.truepeoplesearch.com/results?name=${encodedName}`,
+                    desc: "Free US people search"
+                },
+                {
+                    title: "LinkedIn",
+                    url: `https://www.linkedin.com/search/results/people/?keywords=${fullQuery}`,
+                    desc: "Professional profiles"
+                },
+                {
+                    title: "Facebook",
+                    url: `https://www.facebook.com/search/people/?q=${encodedName}`,
+                    desc: "Social profiles"
+                },
+                {
+                    title: "Instagram",
+                    url: `https://www.instagram.com/explore/search/keyword/?q=${encodedName}`,
+                    desc: "Visual profiles"
+                },
+                {
+                    title: "Twitter/X",
+                    url: `https://x.com/search?q=${encodedName}&src=typed_query`,
+                    desc: "Posts & accounts"
+                },
+                {
+                    title: "TikTok",
+                    url: `https://www.tiktok.com/search/user?q=${encodedName}`,
+                    desc: "Short video accounts"
+                },
+                {
+                    title: "GitHub",
+                    url: `https://github.com/search?q=${encodedName}&type=users`,
+                    desc: "Developer profiles"
+                },
+                {
+                    title: "Username Check",
+                    url: `https://www.namecheckr.com/?q=${extra || encodedName}`,
+                    desc: "Cross-platform username scan"
+                },
+                {
+                    title: "IntelTechniques",
+                    url: `https://inteltechniques.com/tools/Name.html`,
+                    desc: "OSINT tool collection (manual)"
+                },
+                {
+                    title: "SocialSearcher",
+                    url: `https://socialsearcher.com/search?q=${fullQuery}`,
+                    desc: "Social media mentions"
+                }
+            ];
+
+            searches.forEach(search => {
+                const card = document.createElement('div');
+                card.className = 'result-card bg-zinc-900 border border-zinc-700 rounded-2xl p-6';
+                card.innerHTML = `
+                    <h3 class="font-semibold text-xl mb-2">${search.title}</h3>
+                    <p class="text-zinc-400 text-sm mb-6">${search.desc}</p>
+                    <button onclick="window.open('${search.url}', '_blank')" 
+                            class="w-full bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 py-3 rounded-xl transition">
+                        Open Search →
+                    </button>
+                `;
+                grid.appendChild(card);
+            });
+
+            // Bonus: Auto open top searches
+            if (confirm("Open top 5 searches in new tabs?")) {
+                searches.slice(0, 5).forEach(s => window.open(s.url, '_blank'));
+            }
+        }
+
+        // Allow Enter key
+        document.getElementById('nameInput').addEventListener('keypress', e => {
+            if (e.key === 'Enter') runOSINT();
+        });
+    </script>
+</body>
+</html>
